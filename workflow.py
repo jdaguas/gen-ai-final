@@ -8,6 +8,7 @@ from tools.statistics import execute_analysis
 from tools.visualization import generate_visualization
 from tools.validator import validate_plan, validate_result
 
+from agents.interpreter import interpret_results
 
 def record_failure(state, stage, errors):
 
@@ -220,10 +221,44 @@ def route_after_result_validation(state):
 
 def route_after_visualization(state):
 
-    return retry_or_continue(state, "end")
+    return retry_or_continue(
+        state,
+        "interpret"
+    )
 
 
 # Build graph
+
+def interpretation_node(state: AnalysisState):
+
+    try:
+
+        interpretation = interpret_results(
+            state["question"],
+            state["plan"],
+            state["result"]
+        )
+
+        return {
+            "interpretation": interpretation,
+            "status": "complete",
+            "trace": state["trace"] + [
+                "AI interpretation generated."
+            ]
+        }
+
+    except Exception as e:
+
+        return {
+            "interpretation": (
+                "Interpretation unavailable. "
+                "The computed results remain available."
+            ),
+            "status": "complete",
+            "trace": state["trace"] + [
+                f"Interpretation failed: {e}"
+            ]
+        }
 
 def build_workflow():
 
@@ -247,6 +282,11 @@ def build_workflow():
         "visualize",
         visualization_node
     )
+
+    graph.add_node(
+    "interpret",
+    interpretation_node
+)
 
     graph.add_node("failure", failure_node)
 
@@ -295,12 +335,13 @@ def build_workflow():
         "visualize",
         route_after_visualization,
         {
-            "end": END,
+            "interpret": "interpret",
             "planner": "planner",
             "failure": "failure"
         }
     )
 
+    graph.add_edge("interpret", END)
     graph.add_edge("failure", END)
 
     return graph.compile()

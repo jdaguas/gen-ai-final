@@ -4,6 +4,8 @@ import pandas as pd
 from tools.profiler import profile_dataset
 from workflow import run_analysis
 
+from agents.explorer import explore_dataset
+
 
 st.set_page_config(
     page_title="VisGen",
@@ -56,11 +58,12 @@ if uploaded_file is not None:
             profile["duplicate_rows"]
         )
 
-        tab1, tab2, tab3, tab4 = st.tabs([
+        tab1, tab2, tab3, tab4, tab5 = st.tabs([
             "Data Preview",
             "Column Analysis",
             "Dataset Profile",
-            "AI Analysis"
+            "AI Analysis",
+            "Autonomous Exploration"
         ])
 
         with tab1:
@@ -144,6 +147,14 @@ if uploaded_file is not None:
 
                             st.subheader(plan.title)
                             st.write(plan.explanation)
+                            st.subheader("AI Interpretation")
+
+                            st.markdown(
+                                output.get(
+                                    "interpretation",
+                                    "No interpretation available."
+                                )
+                            )
 
                             if figure is not None:
 
@@ -225,6 +236,142 @@ if uploaded_file is not None:
                         st.error(
                             f"Workflow failed: {e}"
                         )
+
+        with tab5:
+
+            st.header("Autonomous Data Exploration")
+
+            st.write(
+                "Allow VisGen to independently "
+                "investigate your dataset and "
+                "discover interesting patterns."
+            )
+
+            number_of_questions = st.slider(
+                "Number of analytical questions",
+                min_value=1,
+                max_value=5,
+                value=3
+            )
+
+            st.caption(
+                "Each question uses multiple AI "
+                "calls and may incur API costs."
+            )
+
+            if st.button(
+                "Discover Insights",
+                type="primary"
+            ):
+
+                try:
+
+                    with st.spinner(
+                        "Generating questions and "
+                        "investigating dataset..."
+                    ):
+
+                        findings = explore_dataset(
+                            df,
+                            profile,
+                            number_of_questions
+                        )
+
+                    successful = sum(
+                        item["output"]["status"]
+                        == "complete"
+                        for item in findings
+                    )
+
+                    col1, col2 = st.columns(2)
+
+                    col1.metric(
+                        "Questions Investigated",
+                        len(findings)
+                    )
+
+                    col2.metric(
+                        "Successful Analyses",
+                        successful
+                    )
+
+                    for index, finding in enumerate(
+                        findings,
+                        start=1
+                    ):
+
+                        st.divider()
+
+                        st.subheader(
+                            f"{index}. "
+                            f"{finding['question']}"
+                        )
+
+                        st.caption(
+                            finding["category"].title()
+                        )
+
+                        st.write(
+                            "**Motivation:** "
+                            + finding["motivation"]
+                        )
+
+                        output = finding["output"]
+
+                        if output["status"] != "complete":
+
+                            st.warning(
+                                "Unable to produce "
+                                "a valid analysis."
+                            )
+
+                            st.write(output["errors"])
+
+                            continue
+
+                        if output["figure"] is not None:
+
+                            st.plotly_chart(
+                                output["figure"],
+                                use_container_width=True,
+                                key=f"exploration_{index}"
+                            )
+
+                        st.markdown(
+                            output.get(
+                                "interpretation",
+                                "No interpretation available."
+                            )
+                        )
+
+                        with st.expander(
+                            f"Statistics — Analysis {index}"
+                        ):
+
+                            st.json(
+                                output["result"]["statistics"]
+                            )
+
+                        with st.expander(
+                            f"Execution Trace — Analysis {index}"
+                        ):
+
+                            for event in output["trace"]:
+                                st.write(event)
+
+                        with st.expander(
+                            f"Analysis Plan — Analysis {index}"
+                        ):
+
+                            st.json(
+                                output["plan"].model_dump()
+                            )
+
+                except Exception as e:
+
+                    st.error(
+                        f"Exploration failed: {e}"
+                    )
 
     except Exception as e:
 
