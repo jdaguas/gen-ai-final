@@ -1,0 +1,13 @@
+streamlit
+openai
+langchain
+langchain-openai
+langgraph
+pandas
+numpy
+scipy
+plotly
+pydantic
+python-dotenv
+scikit-learn
+pytest

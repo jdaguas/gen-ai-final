@@ -1,0 +1,13 @@
+date,region,category,units_sold,unit_price,advertising_spend,revenue
+2026-01-05,North,Electronics,120,50,800,6000
+2026-01-15,South,Clothing,80,30,400,2400
+2026-02-07,East,Electronics,150,50,900,7500
+2026-02-18,West,Home,60,80,500,4800
+2026-03-03,North,Clothing,110,30,600,3300
+2026-03-15,South,Electronics,180,50,1200,9000
+2026-04-04,East,Home,95,80,700,7600
+2026-04-20,West,Clothing,130,30,650,3900
+2026-05-08,North,Electronics,200,50,1400,10000
+2026-05-19,South,Home,105,80,850,8400
+2026-06-06,East,Clothing,145,30,750,4350
+2026-06-22,West,Electronics,220,50,1600,11000
