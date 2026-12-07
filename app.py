@@ -2,9 +2,7 @@ import streamlit as st
 import pandas as pd
 
 from tools.profiler import profile_dataset
-from agents.planner import generate_plan
-from tools.statistics import execute_analysis
-from tools.visualization import generate_visualization
+from workflow import run_analysis
 
 
 st.set_page_config(
@@ -14,10 +12,13 @@ st.set_page_config(
 )
 
 st.title("VisGen")
-st.subheader("Generative AI Data Analysis Engine")
+
+st.subheader(
+    "Self-Correcting Generative AI Data Analyst"
+)
 
 st.markdown(
-    "Transform raw datasets into interactive "
+    "Transform raw datasets into verified "
     "visualizations and statistical insights."
 )
 
@@ -42,8 +43,8 @@ if uploaded_file is not None:
 
         col1, col2, col3, col4 = st.columns(4)
 
-        col1.metric("Rows", profile["row_count"])
-        col2.metric("Columns", profile["column_count"])
+        col1.metric("Rows", len(df))
+        col2.metric("Columns", len(df.columns))
 
         col3.metric(
             "Missing Values",
@@ -51,7 +52,7 @@ if uploaded_file is not None:
         )
 
         col4.metric(
-            "Duplicate Rows",
+            "Duplicates",
             profile["duplicate_rows"]
         )
 
@@ -94,119 +95,135 @@ if uploaded_file is not None:
                 )
             )
 
-            if st.button(
-                "Run Analysis",
-                type="primary"
-            ):
+            if st.button("Run Analysis", type="primary"):
 
                 if not question.strip():
 
-                    st.warning(
-                        "Please enter a question."
-                    )
+                    st.warning("Please enter a question.")
 
                 else:
 
                     try:
 
-                        with st.status(
-                            "Analyzing dataset...",
-                            expanded=True
-                        ) as status:
+                        with st.spinner(
+                            "Running verified AI workflow..."
+                        ):
 
-                            st.write(
-                                "Generating analysis plan..."
-                            )
-
-                            plan = generate_plan(
+                            output = run_analysis(
                                 question,
+                                df,
                                 profile
                             )
 
-                            st.write(
-                                "Executing statistical analysis..."
+                        if output["status"] == "complete":
+
+                            st.success(
+                                "Analysis passed validation."
                             )
 
-                            result = execute_analysis(
-                                df,
-                                plan
+                            plan = output["plan"]
+                            result = output["result"]
+                            figure = output["figure"]
+
+                            col1, col2, col3 = st.columns(3)
+
+                            col1.metric(
+                                "Planning Attempts",
+                                output["attempts"]
                             )
 
-                            st.write(
-                                "Generating visualization..."
+                            col2.metric(
+                                "Errors Detected",
+                                len(output["error_history"])
                             )
 
-                            fig = generate_visualization(
-                                plan,
-                                result
+                            col3.metric(
+                                "Validation",
+                                "Passed"
                             )
 
-                            status.update(
-                                label="Analysis complete!",
-                                state="complete",
-                                expanded=False
-                            )
+                            st.subheader(plan.title)
+                            st.write(plan.explanation)
 
-                        st.subheader(plan.title)
+                            if figure is not None:
 
-                        st.write(plan.explanation)
-
-                        if fig is not None:
-
-                            st.plotly_chart(
-                                fig,
-                                use_container_width=True
-                            )
-
-                        st.subheader(
-                            "Statistical Results"
-                        )
-
-                        for key, value in (
-                            result["statistics"].items()
-                        ):
-
-                            label = key.replace(
-                                "_", " "
-                            ).title()
-
-                            if isinstance(value, float):
-
-                                st.write(
-                                    f"**{label}:** "
-                                    f"{value:,.4f}"
+                                st.plotly_chart(
+                                    figure,
+                                    use_container_width=True
                                 )
 
-                            elif isinstance(value, list):
+                            st.subheader("Statistical Results")
 
-                                st.write(f"**{label}**")
-                                st.dataframe(value)
+                            for key, value in (
+                                result["statistics"].items()
+                            ):
 
-                            else:
+                                label = key.replace(
+                                    "_", " "
+                                ).title()
 
-                                st.write(
-                                    f"**{label}:** {value}"
+                                if isinstance(value, float):
+
+                                    st.write(
+                                        f"**{label}:** "
+                                        f"{value:,.4f}"
+                                    )
+
+                                elif isinstance(value, list):
+
+                                    st.write(f"**{label}**")
+                                    st.dataframe(value)
+
+                                else:
+
+                                    st.write(
+                                        f"**{label}:** {value}"
+                                    )
+
+                            with st.expander("Computed Data"):
+
+                                st.dataframe(
+                                    result["data"],
+                                    use_container_width=True
                                 )
 
-                        with st.expander(
-                            "Computed Data"
-                        ):
+                            with st.expander(
+                                "AI-Generated Analysis Plan"
+                            ):
 
-                            st.dataframe(
-                                result["data"],
-                                use_container_width=True
+                                st.json(plan.model_dump())
+
+                        else:
+
+                            st.error(
+                                "Unable to generate "
+                                "a valid analysis."
                             )
 
+                            for error in output["errors"]:
+                                st.write(error)
+
                         with st.expander(
-                            "AI-Generated Analysis Plan"
+                            "LangGraph Execution Trace",
+                            expanded=True
                         ):
 
-                            st.json(plan.model_dump())
+                            for event in output["trace"]:
+                                st.write(event)
+
+                        if output["error_history"]:
+
+                            with st.expander(
+                                "Self-Correction History"
+                            ):
+
+                                for error in output["error_history"]:
+                                    st.write(error)
 
                     except Exception as e:
 
                         st.error(
-                            f"Analysis failed: {e}"
+                            f"Workflow failed: {e}"
                         )
 
     except Exception as e:

@@ -1,6 +1,7 @@
 from typing import Literal, Optional
 from pydantic import BaseModel, Field
-
+from typing import TypedDict, Any
+import pandas as pd
 
 class AnalysisPlan(BaseModel):
 
@@ -50,3 +51,25 @@ class AnalysisPlan(BaseModel):
         default=None,
         ge=1
     )
+
+class AnalysisState(TypedDict, total=False):
+
+    question: str
+    dataframe: pd.DataFrame
+    profile: dict
+
+    plan: Optional[AnalysisPlan]
+    result: Optional[dict]
+    figure: Any
+
+    errors: list[str]
+    error_history: list[str]
+    feedback: str
+
+    attempts: int
+    max_attempts: int
+
+    status: str
+    trace: list[str]
+
+    interpretation: str
