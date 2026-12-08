@@ -6,6 +6,10 @@ from langchain_openai import ChatOpenAI
 
 from state import AnalysisPlan
 
+from tools.retriever import (
+    retrieve_knowledge,
+    format_knowledge
+)
 
 load_dotenv()
 
@@ -117,8 +121,20 @@ def generate_plan(
     feedback: str = ""
 ) -> AnalysisPlan:
 
+    retrieved = retrieve_knowledge(
+        question,
+        top_k=3
+    )
+
+    knowledge_context = format_knowledge(
+        retrieved
+    )
+
     llm = ChatOpenAI(
-        model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+        model=os.getenv(
+            "OPENAI_MODEL",
+            "gpt-4o-mini"
+        ),
         temperature=0
     )
 
@@ -134,10 +150,20 @@ def generate_plan(
     User question:
     {question}
 
+    Retrieved statistical guidelines:
+    {knowledge_context}
+
     Previous validation feedback:
     {feedback or "None"}
 
     Generate an appropriate analysis plan.
+
+    Use the retrieved statistical guidelines when
+    relevant to the user's question.
+
+    If a guideline conflicts with the dataset
+    structure or supported operations, prioritize
+    a valid and executable analysis.
     """
 
     plan = structured_llm.invoke([

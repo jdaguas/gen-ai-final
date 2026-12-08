@@ -1,0 +1,50 @@
+[
+    {
+        "topic": "Pearson correlation",
+        "content": "Use Pearson correlation to measure the strength and direction of a linear relationship between two numeric variables. Both variables must be nonconstant. Use a scatter plot alongside the correlation coefficient. Correlation does not establish causation."
+    },
+    {
+        "topic": "Categorical comparisons",
+        "content": "Use grouped aggregation and bar charts to compare totals or averages across categories. The grouping column identifies categories and the target column identifies the measured variable."
+    },
+    {
+        "topic": "Numerical distributions",
+        "content": "Use histograms to examine the distribution of a single numeric variable. Report the mean, median, standard deviation, minimum, maximum, and sample size."
+    },
+    {
+        "topic": "Grouped distributions",
+        "content": "When comparing numerical distributions across multiple categories, use the comparison operation with a box plot. The x column represents the category and the y column represents the numeric variable."
+    },
+    {
+        "topic": "Temporal trends",
+        "content": "Use line charts to visualize changes over time. Convert the time column to datetime format and sort observations chronologically. Select an aggregation that is appropriate for the question."
+    },
+    {
+        "topic": "Proportions",
+        "content": "Use pie charts only when categories represent mutually exclusive parts of a meaningful whole. Values must be nonnegative and their total must be positive."
+    },
+    {
+        "topic": "Missing data",
+        "content": "Identify missing observations before performing statistical calculations. Report the valid sample size when possible. Missing values may introduce bias and should not automatically be interpreted as zero."
+    },
+    {
+        "topic": "Statistical significance",
+        "content": "A small p-value does not necessarily indicate a large or practically meaningful effect. Consider effect size, sample size, assumptions, and multiple comparisons."
+    },
+    {
+        "topic": "Aggregation",
+        "content": "Use sum for totals, mean for arithmetic averages, median for the middle value, and count for nonmissing observations. Do not calculate numerical averages of categorical identifiers."
+    },
+    {
+        "topic": "Responsible visualization",
+        "content": "Choose charts that accurately represent computed data. Avoid misleading axis scales, unsupported conclusions, invented numerical values, and inappropriate chart types."
+    },
+    {
+        "topic": "Outliers",
+        "content": "Box plots can identify potentially unusual observations. Outliers are not necessarily errors and should not be removed without justification."
+    },
+    {
+        "topic": "Sample size",
+        "content": "Small datasets may produce unstable statistical estimates. Avoid broad generalizations from limited observations. Report sample sizes and relevant limitations."
+    }
+]

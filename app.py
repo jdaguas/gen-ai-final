@@ -6,6 +6,8 @@ from workflow import run_analysis
 
 from agents.explorer import explore_dataset
 
+from tools.retriever import retrieve_knowledge
+
 
 st.set_page_config(
     page_title="VisGen",
@@ -203,6 +205,23 @@ if uploaded_file is not None:
                             ):
 
                                 st.json(plan.model_dump())
+
+                            with st.expander("Retrieved Statistical Knowledge"):
+
+                                retrieved = retrieve_knowledge(question)
+
+                                for item in retrieved:
+
+                                    st.markdown(f"**{item['topic']}**")
+
+                                    st.caption(
+                                        f"Cosine similarity: "
+                                        f"{item['similarity']:.4f}"
+                                    )
+
+                                    st.write(item["content"])
+
+                                    st.divider()
 
                         else:
 
