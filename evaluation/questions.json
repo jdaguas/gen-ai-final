@@ -1,0 +1,150 @@
+[
+  {
+    "id": 1,
+    "question": "What is the total revenue?",
+    "operation": "aggregate",
+    "y_column": "revenue",
+    "aggregation": "sum",
+    "chart_type": "none"
+  },
+  {
+    "id": 2,
+    "question": "What is the average unit price?",
+    "operation": "aggregate",
+    "y_column": "unit_price",
+    "aggregation": "mean",
+    "chart_type": "none"
+  },
+  {
+    "id": 3,
+    "question": "What is the maximum advertising spend?",
+    "operation": "aggregate",
+    "y_column": "advertising_spend",
+    "aggregation": "max",
+    "chart_type": "none"
+  },
+  {
+    "id": 4,
+    "question": "What is the total revenue by region?",
+    "operation": "groupby",
+    "group_by": "region",
+    "y_column": "revenue",
+    "aggregation": "sum",
+    "chart_type": "bar"
+  },
+  {
+    "id": 5,
+    "question": "What is the average unit price by category?",
+    "operation": "groupby",
+    "group_by": "category",
+    "y_column": "unit_price",
+    "aggregation": "mean",
+    "chart_type": "bar"
+  },
+  {
+    "id": 6,
+    "question": "Show total units sold by region, highest first.",
+    "operation": "groupby",
+    "group_by": "region",
+    "y_column": "units_sold",
+    "aggregation": "sum",
+    "sort_order": "descending",
+    "chart_type": "bar"
+  },
+  {
+    "id": 7,
+    "question": "Is advertising spend correlated with revenue?",
+    "operation": "correlation",
+    "x_column": "advertising_spend",
+    "y_column": "revenue",
+    "chart_type": "scatter"
+  },
+  {
+    "id": 8,
+    "question": "Is unit price correlated with units sold?",
+    "operation": "correlation",
+    "x_column": "unit_price",
+    "y_column": "units_sold",
+    "chart_type": "scatter"
+  },
+  {
+    "id": 9,
+    "question": "Is advertising spend correlated with units sold?",
+    "operation": "correlation",
+    "x_column": "advertising_spend",
+    "y_column": "units_sold",
+    "chart_type": "scatter"
+  },
+  {
+    "id": 10,
+    "question": "What is the distribution of revenue?",
+    "operation": "distribution",
+    "x_column": "revenue",
+    "chart_type": "histogram"
+  },
+  {
+    "id": 11,
+    "question": "Show the distribution of unit prices.",
+    "operation": "distribution",
+    "x_column": "unit_price",
+    "chart_type": "histogram"
+  },
+  {
+    "id": 12,
+    "question": "How is advertising spending distributed?",
+    "operation": "distribution",
+    "x_column": "advertising_spend",
+    "chart_type": "histogram"
+  },
+  {
+    "id": 13,
+    "question": "Show total revenue by date.",
+    "operation": "trend",
+    "x_column": "date",
+    "y_column": "revenue",
+    "aggregation": "sum",
+    "chart_type": "line"
+  },
+  {
+    "id": 14,
+    "question": "Show total units sold by date over time.",
+    "operation": "trend",
+    "x_column": "date",
+    "y_column": "units_sold",
+    "aggregation": "sum",
+    "chart_type": "line"
+  },
+  {
+    "id": 15,
+    "question": "Show total advertising spending by date over time.",
+    "operation": "trend",
+    "x_column": "date",
+    "y_column": "advertising_spend",
+    "aggregation": "sum",
+    "chart_type": "line"
+  },
+  {
+    "id": 16,
+    "question": "Compare revenue distributions across regions.",
+    "operation": "comparison",
+    "x_column": "region",
+    "y_column": "revenue",
+    "chart_type": "box"
+  },
+  {
+    "id": 17,
+    "question": "Compare unit price distributions across categories.",
+    "operation": "comparison",
+    "x_column": "category",
+    "y_column": "unit_price",
+    "chart_type": "box"
+  },
+  {
+    "id": 18,
+    "question": "Compare units sold distributions across regions.",
+    "operation": "comparison",
+    "x_column": "region",
+    "y_column": "units_sold",
+    "chart_type": "box"
+  }
+]

@@ -118,17 +118,21 @@ names if they exist in the actual dataset.
 def generate_plan(
     question: str,
     profile: dict,
-    feedback: str = ""
+    feedback: str = "",
+    use_rag: bool = True
 ) -> AnalysisPlan:
 
-    retrieved = retrieve_knowledge(
-        question,
-        top_k=3
-    )
+    if use_rag:
+        retrieved = retrieve_knowledge(
+            question,
+            top_k=3
+        )
 
-    knowledge_context = format_knowledge(
-        retrieved
-    )
+        knowledge_context = format_knowledge(
+            retrieved
+        )
+    else:
+        knowledge_context = "No retrieved guidelines."
 
     llm = ChatOpenAI(
         model=os.getenv(
